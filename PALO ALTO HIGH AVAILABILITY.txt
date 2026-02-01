@@ -1,0 +1,191 @@
+PA1(Management Interface)
+configure
+set deviceconfig system type static
+set deviceconfig system ip-address 192.168.10.10 netmask 255.255.255.0
+commit
+exit
+
+PA2(Management Interface)
+configure
+set deviceconfig system type static
+set deviceconfig system ip-address 192.168.10.11 netmask 255.255.255.0
+commit
+exit
+
+Network>Interfaces>ethernet1/1
+Interface Name: ethernet1/1
+Interface Type: Layer3
+Config
+Virtual Router: default
+Security Zone: LAN
+IPv4
+add
+192.168.20.10/24
+Advanced
+Management Profile(New)
+Name: Ping
+HTTP
+HTTPS
+Ping
+ok
+Network>Interfaces>ethernet1/2
+Interface Name: ethernet1/2
+Interface Type: Layer3
+Config
+Virtual Router: default
+Security Zone: Outside
+IPv4
+DHCP Client
+ok
+Network>Interfaces>ethernet1/3
+Interface Name: ethernet1/3
+Interface Type: HA
+ok
+Network>Interfaces>ethernet1/4
+Interface Name: ethernet1/4
+Interface Type: HA
+ok
+
+Objects>Tags
+Add
+Name:Lan
+Color:Forest Green
+ok
+Add
+Name:Outside
+Color:Red
+ok
+
+Policies>Security>
+Add
+General
+Name:LAN-to-Outside
+Source
+Source Zone
+Add
+LAN
+Source Address
+Add
+192.168.20.0/24
+Destination
+Destination zone
+Add
+Outside
+ok
+
+Policies>NAT
+Add
+General
+Name: PAT
+Original Packet
+Source Zone
+Add
+LAN
+Destination Zone
+Outside
+Translated Packet
+Source Address Translation
+Translation Type: Dynamic IP And Port
+Address Type: Interface Address
+Interface: ethernet1/2
+IP Address: None
+ok
+COMMIT
+
+This is a normal setup for the client to access the internet which will be similar in most of the labs moving forward.
+
+PALO-ALTO1
+
+Device>High Availability
+General
+Setup
+Enable HA
+Group ID:1
+Mode: Active Passive
+Enable Config Sync
+Peer HA1 IP Address: 1.1.1.2
+ok
+Election Settings
+Device Priority:90
+Preemptive
+
+HA Communications
+HA1
+port:ethernet1/3
+IPv4/IPv6 Address:1.1.1.1
+Netmask:255.255.255.0
+HA2
+Enable Session Synchronization
+port:ethernet1/4
+
+Link and Path Monitoring
+Link Monitoring
+Enabled
+Failure Condition:any
+Link Group
+Name:Interfacegroup
+Enabled
+Any
+Interface
+add
+ethernet1/1
+ethernet1/2
+ethernet1/3
+ethernet1/4
+
+Dashboard>Widgets>System>High Availability
+
+This is what you have to configure on th PA1 and COMMIT
+
+Now on PA2 we just have to configure interfaces(HA) and High Availabiity setup
+
+Network>Interfaces>ethernet1/3
+Interface Name: ethernet1/3
+Interface Type: HA
+ok
+Network>Interfaces>ethernet1/4
+Interface Name: ethernet1/4
+Interface Type: HA
+ok
+
+Device>High Availability
+General
+Setup
+Enable HA
+Group ID:1
+Mode: Active Passive
+Enable Config Sync
+Peer HA1 IP Address: 1.1.1.1
+ok
+Election Settings
+Device Priority:100
+Preemptive
+
+HA Communications
+HA1
+port:ethernet1/3
+IPv4/IPv6 Address:1.1.1.2
+Netmask:255.255.255.0
+HA2
+Enable Session Synchronization
+port:ethernet1/4
+
+Link and Path Monitoring
+Link Monitoring
+Enabled
+Failure Condition:any
+Link Group
+Name:Interfacegroup
+Enabled
+Any
+Interface
+add
+ethernet1/1
+ethernet1/2
+ethernet1/3
+ethernet1/4
+
+COMMIT. 
+After commit If you go on PA1 and on dashboard we need to manually sync with the peer(only for the first time)
+
+DONE!!
